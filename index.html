@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="RisetProduk: kalkulator Skor Potensi produk Shopee Affiliate. Isi data produk, dapat skor 0 sampai 100 beserta rincian poinnya." />
+<link rel="icon" href="data:," />
+<title>RisetProduk: Skor Potensi Produk Shopee Affiliate</title>
+<style>
+  :root{
+    --navy:#0F2043;
+    --navy-2:#16294f;
+    --orange:#FF6B2C;
+    --orange-dark:#C24A12;
+    --bg:#F7F8FA;
+    --surface:#FFFFFF;
+    --text:#17233B;
+    --muted:#46536B;
+    --line:#D9DEE8;
+    --green:#177245;
+    --amber:#9A6A00;
+    --red:#B3261E;
+    --focus:#0B5FFF;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+  /* ---------- Header ---------- */
+  header{background:var(--navy);color:#fff}
+  .header-inner{padding:44px 0 40px}
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:1.05rem;letter-spacing:.01em;margin:0 0 26px;
+  }
+  .brand-mark{
+    width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:var(--orange);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:1rem;
+  }
+  h1{
+    margin:0 0 14px;max-width:16ch;
+    font-size:clamp(1.9rem,5.2vw,3rem);line-height:1.12;font-weight:800;letter-spacing:-.015em;
+  }
+  .subtitle{margin:0;max-width:62ch;color:#D7DEEE;font-size:1.05rem}
+  .subtitle strong{color:#fff}
+
+  /* ---------- Layout ---------- */
+  main{padding:32px 0 8px}
+  .grid{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:24px;align-items:start;
+  }
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;
+  }
+  .panel h2{margin:0 0 6px;font-size:1.3rem;line-height:1.25}
+  .panel .lead{margin:0 0 22px;color:var(--muted)}
+
+  /* ---------- Form ---------- */
+  .field{margin-bottom:18px}
+  label{display:block;font-weight:650;margin-bottom:6px}
+  .hint{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+  input[type="number"]{
+    width:100%;min-height:52px;padding:12px 14px;
+    font:inherit;color:var(--text);background:#fff;
+    border:1.5px solid #AEB8CC;border-radius:10px;
+    appearance:textfield;-moz-appearance:textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]:hover{border-color:#8494B5}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  input[type="number"]:focus{border-color:var(--focus)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .two .field{margin-bottom:18px}
+  button.primary{
+    width:100%;min-height:52px;margin-top:4px;padding:14px 20px;
+    font:inherit;font-weight:750;font-size:1.05rem;color:#fff;
+    background:var(--orange-dark);border:0;border-radius:10px;cursor:pointer;
+  }
+  button.primary:hover{background:#A63F0E}
+  button.primary:active{background:#8F360B}
+  .form-note{margin:14px 0 0;color:var(--muted);font-size:.92rem;text-align:center}
+
+  /* ---------- Result ---------- */
+  .result{position:sticky;top:20px}
+  .score-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:6px}
+  .score{font-size:clamp(3.4rem,9vw,4.6rem);font-weight:800;line-height:1;letter-spacing:-.02em}
+  .score-max{color:var(--muted);font-weight:650;font-size:1.1rem}
+  .verdict{font-size:1.35rem;font-weight:800;line-height:1.25;margin:8px 0 4px}
+  .verdict-note{margin:0;color:var(--muted)}
+  .bar{
+    height:14px;border-radius:999px;background:#E4E8F0;margin:20px 0 8px;overflow:hidden;
+  }
+  .bar-fill{height:100%;width:0;border-radius:999px;transition:width .45s ease}
+  .bar-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:22px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .k{margin:0;color:var(--muted);font-size:.9rem;font-weight:600}
+  .stat .v{margin:2px 0 0;font-size:1.22rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;font-size:.98rem}
+  caption{text-align:left;font-weight:750;font-size:1.05rem;padding-bottom:10px}
+  th,td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+  thead th{border-top:0;color:var(--muted);font-size:.88rem;font-weight:700;text-align:left}
+  th.num,td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td .sub{display:block;color:var(--muted);font-size:.88rem}
+  tfoot td{font-weight:800;border-top:2px solid var(--text)}
+
+  /* ---------- How it works ---------- */
+  .how{margin-top:44px}
+  .how h2{font-size:1.55rem;margin:0 0 8px;line-height:1.25}
+  .how > p{margin:0 0 22px;color:var(--muted);max-width:72ch}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card .points{margin:0 0 8px;color:var(--orange-dark);font-weight:800;font-size:1.6rem;line-height:1.15}
+  .card h3{margin:0 0 8px;font-size:1.12rem}
+  .card p{margin:0;color:var(--muted)}
+  .thresholds{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px}
+  .thresholds h3{margin:0 0 12px;font-size:1.12rem}
+  .thresholds ul{list-style:none;margin:0;padding:0}
+  .thresholds li{
+    display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);
+  }
+  .thresholds li:first-child{border-top:0;padding-top:0}
+  .range{flex:0 0 92px;font-weight:800;font-variant-numeric:tabular-nums}
+  .dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;align-self:center}
+  .caution{margin:18px 0 0;color:var(--muted);max-width:72ch}
+  .caution strong{color:var(--text)}
+
+  footer{margin-top:48px;background:var(--navy);color:#D7DEEE}
+  footer .wrap{padding:26px 0}
+  footer p{margin:0}
+
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr}
+    .result{position:static}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{width:calc(100% - 32px)}
+    .header-inner{padding:34px 0 30px}
+    .panel{padding:20px}
+    .two{grid-template-columns:1fr;gap:0}
+    .stats{grid-template-columns:1fr}
+    .thresholds{padding:20px}
+    .range{flex-basis:78px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .bar-fill{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <p class="brand"><span class="brand-mark" aria-hidden="true">R</span>RisetProduk</p>
+    <h1>Produk ini layak dipromosikan atau tidak?</h1>
+    <p class="subtitle">Isi data produk Shopee yang sedang kamu pertimbangkan, lalu dapatkan <strong>Skor Potensi 0 sampai 100</strong> dari perkiraan omzet per bulan, komisi affiliate, rating, umur produk, dan stoknya. Semua dihitung langsung di browser kamu, tidak ada data yang dikirim ke mana pun.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">Data produk</h2>
+      <p class="lead">Ambil angkanya dari halaman produk di Shopee. Contoh di bawah ini sudah terisi, tinggal ganti dengan produkmu.</p>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="harga">Harga produk (Rp)</label>
+          <input id="harga" name="harga" type="number" inputmode="numeric" min="0" step="any" value="89000" autocomplete="off" />
+          <p class="hint">Harga jual yang tampil di halaman produk, tanpa titik. Contoh: 89000.</p>
+        </div>
+
+        <div class="field">
+          <label for="terjual">Total terjual</label>
+          <input id="terjual" name="terjual" type="number" inputmode="numeric" min="0" step="any" value="48200" autocomplete="off" />
+          <p class="hint">Angka &ldquo;terjual&rdquo; di halaman produk. Kalau tertulis 48,2RB, isi 48200.</p>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="umur">Umur produk (hari)</label>
+            <input id="umur" name="umur" type="number" inputmode="numeric" min="0" step="any" value="365" autocomplete="off" />
+            <p class="hint">Kira-kira sudah berapa hari produk ini dijual. Setahun isi 365.</p>
+          </div>
+          <div class="field">
+            <label for="rating">Rating (0 sampai 5)</label>
+            <input id="rating" name="rating" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="4.9" autocomplete="off" />
+            <p class="hint">Bintang produk di Shopee, contoh 4.9.</p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="stok">Stok tersisa</label>
+            <input id="stok" name="stok" type="number" inputmode="numeric" min="0" step="any" value="1200" autocomplete="off" />
+            <p class="hint">Sisa stok yang tampil saat memilih varian produk.</p>
+          </div>
+          <div class="field">
+            <label for="komisi">Komisi affiliate (%) <span style="font-weight:500;color:var(--muted)">(opsional)</span></label>
+            <input id="komisi" name="komisi" type="number" inputmode="decimal" min="0" step="0.1" value="" placeholder="Contoh: 8" autocomplete="off" aria-describedby="komisi-hint" />
+            <p class="hint" id="komisi-hint">Kosongkan kalau belum tahu. Skor tetap dihitung dengan nilai tengah.</p>
+          </div>
+        </div>
+
+        <button class="primary" type="submit">Hitung Skor Potensi</button>
+        <p class="form-note">Skor juga berubah otomatis setiap kamu mengganti angka di atas.</p>
+      </form>
+    </section>
+
+    <section class="panel result" id="hasil" aria-labelledby="hasil-title">
+      <h2 id="hasil-title">Hasilnya</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="score-row">
+          <span class="score" id="score">0,0</span>
+          <span class="score-max">dari 100</span>
+        </div>
+        <p class="verdict" id="verdict">Menghitung...</p>
+        <p class="verdict-note" id="verdict-note"></p>
+      </div>
+
+      <div class="bar" role="img" id="bar" aria-label="Indikator Skor Potensi">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+      <div class="bar-scale" aria-hidden="true"><span>0</span><span>35</span><span>55</span><span>75</span><span>100</span></div>
+
+      <div class="stats">
+        <div class="stat">
+          <p class="k">Perkiraan terjual per bulan</p>
+          <p class="v" id="stat-terjual">-</p>
+        </div>
+        <div class="stat">
+          <p class="k">Perkiraan omzet per bulan</p>
+          <p class="v" id="stat-omzet">-</p>
+        </div>
+      </div>
+
+      <table>
+        <caption>Rincian poin per bagian</caption>
+        <thead>
+          <tr><th scope="col">Bagian</th><th scope="col" class="num">Poin</th><th scope="col" class="num">Maks</th></tr>
+        </thead>
+        <tbody id="breakdown"></tbody>
+        <tfoot>
+          <tr><td>Total Skor Potensi</td><td class="num" id="total-poin">-</td><td class="num">100</td></tr>
+        </tfoot>
+      </table>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">Cara skor dihitung</h2>
+    <p>Rumusnya terbuka dan sama persis dengan yang dipakai ekstensi Chrome RisetProduk saat membaca halaman produk Shopee. Tidak ada angka rahasia: total terjual dibagi umur produk untuk memperkirakan penjualan per bulan, lalu omzet bulanannya yang jadi penentu terbesar.</p>
+
+    <div class="cards">
+      <article class="card">
+        <p class="points">40 poin</p>
+        <h3>Omzet per bulan</h3>
+        <p>Bagian terberat. Omzet di bawah Rp100 ribu dapat 0 poin, lalu naik mengikuti skala logaritma sampai penuh di omzet Rp500 juta per bulan. Skala ini membuat produk kecil tetap bisa bersaing tanpa harus menyamai toko raksasa.</p>
+      </article>
+      <article class="card">
+        <p class="points">40 poin</p>
+        <h3>Komisi dan rating</h3>
+        <p>Komisi affiliate menyumbang sampai 25 poin, penuh di komisi 10% atau lebih. Rating menyumbang sampai 15 poin, dihitung dari bintang produk dibagi 5. Kalau komisi belum diisi, dipakai nilai tengah 12,5 poin.</p>
+      </article>
+      <article class="card">
+        <p class="points">20 poin</p>
+        <h3>Umur dan stok</h3>
+        <p>Umur produk sampai 10 poin, penuh bila sudah dijual setahun atau lebih karena terbukti bertahan. Stok sampai 10 poin, penuh di 1.000 pcs atau lebih supaya produk tidak cepat habis saat kamu promosikan.</p>
+      </article>
+    </div>
+
+    <div class="thresholds">
+      <h3>Arti skornya</h3>
+      <ul>
+        <li><span class="dot" style="background:var(--green)" aria-hidden="true"></span><span class="range">75 ke atas</span><span><strong>Sangat potensial.</strong> Skor totalnya tinggi, layak jadi prioritas konten.</span></li>
+        <li><span class="dot" style="background:var(--green)" aria-hidden="true"></span><span class="range">55 sampai 74</span><span><strong>Layak dicoba.</strong> Cukup menjanjikan untuk mulai dibuatkan konten.</span></li>
+        <li><span class="dot" style="background:var(--amber)" aria-hidden="true"></span><span class="range">35 sampai 54</span><span><strong>Biasa saja.</strong> Ada penjualan, tapi bandingkan dulu dengan produk sejenis.</span></li>
+        <li><span class="dot" style="background:var(--red)" aria-hidden="true"></span><span class="range">Di bawah 35</span><span><strong>Cari produk lain.</strong> Skor totalnya rendah untuk usaha promosinya.</span></li>
+      </ul>
+    </div>
+
+    <p class="caution"><strong>Catatan:</strong> skor ini alat bantu memilah, bukan janji penjualan. Angka terjual dan stok di Shopee berubah terus, dan hasil akhir tetap bergantung pada kualitas konten, harga saat promo, dan persaingan di niche yang sama.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>RisetProduk dibuat oleh Mochammad Yusuf Faizal. Halaman ini bagian dari build untuk The No Excuses Fund.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var els = {
+    form: document.getElementById("form"),
+    harga: document.getElementById("harga"),
+    terjual: document.getElementById("terjual"),
+    umur: document.getElementById("umur"),
+    rating: document.getElementById("rating"),
+    stok: document.getElementById("stok"),
+    komisi: document.getElementById("komisi"),
+    score: document.getElementById("score"),
+    verdict: document.getElementById("verdict"),
+    verdictNote: document.getElementById("verdict-note"),
+    bar: document.getElementById("bar"),
+    barFill: document.getElementById("bar-fill"),
+    statTerjual: document.getElementById("stat-terjual"),
+    statOmzet: document.getElementById("stat-omzet"),
+    breakdown: document.getElementById("breakdown"),
+    totalPoin: document.getElementById("total-poin"),
+    hasil: document.getElementById("hasil")
+  };
+
+  var nfInt = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+  var nfRp = new Intl.NumberFormat("id-ID", {
+    style: "currency", currency: "IDR", maximumFractionDigits: 0
+  });
+
+  function num(el) {
+    var v = parseFloat(String(el.value).replace(",", "."));
+    return isFinite(v) ? v : 0;
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function fmt1(v) { return v.toFixed(1).replace(".", ","); }
+
+  function hitung() {
+    var harga = Math.max(0, num(els.harga));
+    var totalTerjual = Math.max(0, num(els.terjual));
+    var umurHari = Math.max(0, num(els.umur));
+    var rating = clamp(num(els.rating), 0, 5);
+    var stok = Math.max(0, num(els.stok));
+    var komisiKosong = String(els.komisi.value).trim() === "";
+    var komisi = Math.max(0, num(els.komisi));
+
+    /* Rumus yang sama dengan ekstensi Chrome RisetProduk */
+    var terjualPerBulan = totalTerjual / Math.max(umurHari, 7) * 30;
+    var omzet = terjualPerBulan * harga;
+
+    var poinOmzet = omzet <= 100000 ? 0 :
+      Math.min(40, 40 * (Math.log10(omzet) - 5) / (Math.log10(500000000) - 5));
+    var poinKomisi = komisiKosong ? 12.5 : Math.min(25, komisi / 10 * 25);
+    var poinRating = rating / 5 * 15;
+    var poinUmur = umurHari >= 365 ? 10 : umurHari >= 180 ? 8 : umurHari >= 90 ? 6 : umurHari >= 30 ? 4 : 2;
+    var poinStok = stok >= 1000 ? 10 : stok >= 500 ? 8 : stok >= 100 ? 6 : stok >= 20 ? 4 : stok > 0 ? 2 : 0;
+
+    var total = clamp(poinOmzet + poinKomisi + poinRating + poinUmur + poinStok, 0, 100);
+
+    var verdict, note;
+    if (total >= 75) {
+      verdict = "Sangat potensial";
+      note = komisiKosong
+        ? "Penjualan dan stoknya kuat, dan skornya tetap tinggi walau komisi belum diisi. Isi komisinya untuk hasil yang lebih pasti."
+        : "Skor totalnya tinggi di hampir semua bagian. Produk seperti ini layak jadi prioritas kontenmu.";
+    } else if (total >= 55) {
+      verdict = "Layak dicoba";
+      note = "Cukup menjanjikan untuk mulai dibuatkan konten, sambil tetap pantau stok dan harganya.";
+    } else if (total >= 35) {
+      verdict = "Biasa saja";
+      note = "Ada penjualan, tapi belum menonjol. Bandingkan dulu dengan dua atau tiga produk sejenis sebelum memutuskan.";
+    } else {
+      verdict = "Cari produk lain";
+      note = "Skor totalnya rendah dibanding usaha promosinya. Waktu kontenmu lebih baik untuk produk lain.";
+    }
+    if (komisiKosong && total < 75) {
+      note += " Komisi belum diisi, jadi bagian itu memakai nilai tengah.";
+    }
+    var warna = total >= 55 ? "#177245" : total >= 35 ? "#9A6A00" : "#B3261E";
+
+    els.score.textContent = fmt1(total);
+    els.score.style.color = warna;
+    els.verdict.textContent = verdict;
+    els.verdict.style.color = warna;
+    els.verdictNote.textContent = note;
+    els.barFill.style.width = total.toFixed(1) + "%";
+    els.barFill.style.background = warna;
+    els.bar.setAttribute("aria-label",
+      "Indikator Skor Potensi: " + fmt1(total) + " dari 100, " + verdict + ".");
+    els.statTerjual.textContent = nfInt.format(Math.round(terjualPerBulan)) + " pcs";
+    els.statOmzet.textContent = nfRp.format(Math.round(omzet));
+    els.totalPoin.textContent = fmt1(total);
+
+    var rows = [
+      ["Omzet per bulan", nfRp.format(Math.round(omzet)) + " per bulan", poinOmzet, 40],
+      ["Komisi affiliate", komisiKosong ? "belum diisi, nilai tengah" : fmt1(komisi) + "% dari harga produk", poinKomisi, 25],
+      ["Rating", fmt1(rating) + " dari 5 bintang", poinRating, 15],
+      ["Umur produk", nfInt.format(umurHari) + " hari dijual", poinUmur, 10],
+      ["Stok tersisa", nfInt.format(stok) + " pcs", poinStok, 10]
+    ];
+    els.breakdown.innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + "<span class=\"sub\">" + r[1] + "</span></td>" +
+        "<td class=\"num\"><strong>" + fmt1(r[2]) + "</strong></td>" +
+        "<td class=\"num\">" + r[3] + "</td></tr>";
+    }).join("");
+  }
+
+  ["input", "change"].forEach(function (evt) {
+    els.form.addEventListener(evt, hitung);
+  });
+
+  els.form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    hitung();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    els.hasil.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+
+  hitung();
+})();
+</script>
+</body>
+</html>
